@@ -1,0 +1,63 @@
+"""CropSense AI SQLite persistence package."""
+
+from app.db.database import (
+    DEFAULT_DB_PATH,
+    db_session,
+    get_connection,
+    get_db,
+    get_db_path,
+    init_db,
+)
+from app.db.models import (
+    EXPECTED_TABLES,
+    SCHEMA_STATEMENTS,
+    ChatConversationRecord,
+    ChatMessageRecord,
+    CropRecommendationRecord,
+    DiseasePredictionRecord,
+    IrrigationPredictionRecord,
+)
+from app.db.repository import (
+    delete_chat_history,
+    delete_crop_recommendation_history,
+    delete_disease_history,
+    delete_irrigation_history,
+    get_chat_history,
+    get_crop_recommendation_history,
+    get_disease_history,
+    get_irrigation_history,
+    get_or_create_conversation,
+    save_chat_message,
+    save_crop_recommendation,
+    save_disease_prediction,
+    save_irrigation_prediction,
+)
+
+__all__ = [
+    "DEFAULT_DB_PATH",
+    "EXPECTED_TABLES",
+    "SCHEMA_STATEMENTS",
+    "ChatConversationRecord",
+    "ChatMessageRecord",
+    "CropRecommendationRecord",
+    "DiseasePredictionRecord",
+    "IrrigationPredictionRecord",
+    "db_session",
+    "delete_chat_history",
+    "delete_crop_recommendation_history",
+    "delete_disease_history",
+    "delete_irrigation_history",
+    "get_chat_history",
+    "get_connection",
+    "get_crop_recommendation_history",
+    "get_db",
+    "get_db_path",
+    "get_disease_history",
+    "get_irrigation_history",
+    "get_or_create_conversation",
+    "init_db",
+    "save_chat_message",
+    "save_crop_recommendation",
+    "save_disease_prediction",
+    "save_irrigation_prediction",
+]

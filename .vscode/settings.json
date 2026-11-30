@@ -1,0 +1,7 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/Cropsense_ai_backend/.venv/Scripts/python.exe",
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/Cropsense_ai_backend"
+  ],
+  "python-envs.defaultEnvManager": "ms-python.python:system"
+}
