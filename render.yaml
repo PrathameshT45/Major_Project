@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: cropsense-ai-backend
+    runtime: python
+    rootDir: Cropsense_ai_backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: FRONTEND_BASE_URL
+        sync: false
+      - key: AUTH_COOKIE_SECURE
+        value: "true"
+      - key: AUTH_COOKIE_SAMESITE
+        value: "none"
+      - key: AUTH_EXPOSE_RESET_URL
+        value: "false"
+
+  - type: web
+    name: cropsense-ai-frontend
+    runtime: static
+    rootDir: Cropsense_ai_frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false

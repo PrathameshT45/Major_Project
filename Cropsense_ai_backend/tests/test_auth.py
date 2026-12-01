@@ -148,6 +148,26 @@ class AuthenticationTests(unittest.TestCase):
         )
         self.assertEqual(new_password.status_code, 200)
 
+    def test_https_deployment_defaults_cookie_samesite_to_none_with_secure(self) -> None:
+        with patch.dict(os.environ, {"AUTH_COOKIE_SECURE": "true"}, clear=False):
+            os.environ.pop("AUTH_COOKIE_SAMESITE", None)
+            response = self.signup(email="deploy@example.com")
+            self.assertEqual(response.status_code, 201)
+            set_cookie = response.headers["set-cookie"]
+            self.assertIn("Secure", set_cookie)
+            self.assertIn("SameSite=none", set_cookie)
+
+        with patch.dict(
+            os.environ,
+            {"AUTH_COOKIE_SECURE": "true", "AUTH_COOKIE_SAMESITE": "lax"},
+            clear=False,
+        ):
+            response = self.signup(email="deploy-lax@example.com")
+            self.assertEqual(response.status_code, 201)
+            set_cookie = response.headers["set-cookie"]
+            self.assertIn("Secure", set_cookie)
+            self.assertIn("SameSite=lax", set_cookie)
+
 
 if __name__ == "__main__":
     unittest.main()

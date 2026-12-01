@@ -8,7 +8,7 @@ import re
 import secrets
 import sqlite3
 from datetime import datetime, timedelta, timezone
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -88,6 +88,17 @@ def _cookie_secure() -> bool:
     }
 
 
+def _cookie_samesite() -> Literal["lax", "strict", "none"]:
+    configured = os.getenv("AUTH_COOKIE_SAMESITE", "").strip().lower()
+    if configured == "lax":
+        return "lax"
+    if configured == "strict":
+        return "strict"
+    if configured == "none":
+        return "none"
+    return "none" if _cookie_secure() else "lax"
+
+
 def _expose_reset_url() -> bool:
     configured = os.getenv("AUTH_EXPOSE_RESET_URL")
     if configured is not None:
@@ -102,23 +113,25 @@ def _purge_expired_auth_records(conn: sqlite3.Connection) -> None:
 
 
 def _set_session_cookie(response: Response, token: str, remember: bool) -> None:
+    samesite = _cookie_samesite()
     response.set_cookie(
         key=SESSION_COOKIE,
         value=token,
         httponly=True,
-        secure=_cookie_secure(),
-        samesite="lax",
+        secure=_cookie_secure() or samesite == "none",
+        samesite=samesite,
         path="/",
         max_age=60 * 60 * 24 * 30 if remember else None,
     )
 
 
 def _clear_session_cookie(response: Response) -> None:
+    samesite = _cookie_samesite()
     response.delete_cookie(
         key=SESSION_COOKIE,
         httponly=True,
-        secure=_cookie_secure(),
-        samesite="lax",
+        secure=_cookie_secure() or samesite == "none",
+        samesite=samesite,
         path="/",
     )
 
